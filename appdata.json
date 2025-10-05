@@ -1,0 +1,499 @@
+{
+  "Sources": [
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "ca5e9650-5113-4428-830c-dc1462b41e13",
+      "Name": "Lenta.ru",
+      "Url": "https://lenta.ru/rss/news",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T16:08:07.4703895+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "6a73b276-62b7-407d-967d-598df84450dd",
+      "Name": "\u0412\u0435\u0434\u043E\u043C\u043E\u0441\u0442\u0438",
+      "Url": "https://www.vedomosti.ru/rss/news",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T16:08:07.4706626+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "bffacef0-dd6f-48b1-b116-d65618e63e8d",
+      "Name": "\u0420\u0418\u0410",
+      "Url": "ria.ru",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T18:31:48.1064766+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "1d960f2a-da29-431d-9304-ba928bdd0ff5",
+      "Name": "\u0422\u0410\u0421\u0421",
+      "Url": "tass.ru",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T18:32:02.9427534+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "3f384be5-97e3-4803-9797-2a70796a331f",
+      "Name": "\u0420\u0411\u041A",
+      "Url": "rbc.ru",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T20:22:43.2197795+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "a1d471b2-4500-4557-8ab5-9b2b56d5f275",
+      "Name": "\u0424\u043E\u043D\u0442\u0430\u043D\u043A\u0430",
+      "Url": "fontanka.ru",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T20:23:14.7863263+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "ae6054cb-34e6-40a4-85d1-f9f431bd9f31",
+      "Name": "\u042E\u0413\u0410",
+      "Url": "yuga.ru",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T20:23:48.8791583+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "8f17289b-0787-48b4-8dd8-823bbf3cf2bc",
+      "Name": "\u042F\u043D\u0434\u0435\u043A\u0441 \u041D\u043E\u0432\u043E\u0441\u0442\u0438",
+      "Url": "news.yandex.ru",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T20:24:08.0029962+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "9b5d2dcf-602a-44cd-a769-c4564c38c5df",
+      "Name": "Google \u041D\u043E\u0432\u043E\u0441\u0442\u0438",
+      "Url": "news.google.com",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T20:24:24.1388484+03:00"
+    },
+    {
+      "Provider": 2,
+      "OriginalId": null,
+      "Id": "17d9bcdf-a8f1-4009-9406-b81b14bd7336",
+      "Name": "\u0422\u04331",
+      "Url": "t.me/pb_032",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T23:36:01.051008+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "google-news-ru",
+      "Id": "newsapi_google-news-ru",
+      "Name": "Google News (Russia) \uD83D\uDCE1",
+      "Url": "newsapi://google-news-ru",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T23:49:18.6830489+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "lenta",
+      "Id": "newsapi_lenta",
+      "Name": "Lenta \uD83D\uDCE1",
+      "Url": "newsapi://lenta",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T23:49:18.683065+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "rbc",
+      "Id": "newsapi_rbc",
+      "Name": "RBC \uD83D\uDCE1",
+      "Url": "newsapi://rbc",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T23:49:18.6830717+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "rt",
+      "Id": "newsapi_rt",
+      "Name": "RT \uD83D\uDCE1",
+      "Url": "newsapi://rt",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-01T23:49:18.6830778+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "abc-news",
+      "Id": "newsapi_abc-news",
+      "Name": "ABC News \uD83D\uDCE1",
+      "Url": "newsapi://abc-news",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694697+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "associated-press",
+      "Id": "newsapi_associated-press",
+      "Name": "Associated Press \uD83D\uDCE1",
+      "Url": "newsapi://associated-press",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694733+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "bbc-news",
+      "Id": "newsapi_bbc-news",
+      "Name": "BBC News \uD83D\uDCE1",
+      "Url": "newsapi://bbc-news",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694739+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "cbs-news",
+      "Id": "newsapi_cbs-news",
+      "Name": "CBS News \uD83D\uDCE1",
+      "Url": "newsapi://cbs-news",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694744+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "cnn",
+      "Id": "newsapi_cnn",
+      "Name": "CNN \uD83D\uDCE1",
+      "Url": "newsapi://cnn",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694839+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "fox-news",
+      "Id": "newsapi_fox-news",
+      "Name": "Fox News \uD83D\uDCE1",
+      "Url": "newsapi://fox-news",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694849+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "nbc-news",
+      "Id": "newsapi_nbc-news",
+      "Name": "NBC News \uD83D\uDCE1",
+      "Url": "newsapi://nbc-news",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694868+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "reuters",
+      "Id": "newsapi_reuters",
+      "Name": "Reuters \uD83D\uDCE1",
+      "Url": "newsapi://reuters",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694873+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "the-washington-post",
+      "Id": "newsapi_the-washington-post",
+      "Name": "Washington Post \uD83D\uDCE1",
+      "Url": "newsapi://the-washington-post",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694877+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "the-wall-street-journal",
+      "Id": "newsapi_the-wall-street-journal",
+      "Name": "Wall Street Journal \uD83D\uDCE1",
+      "Url": "newsapi://the-wall-street-journal",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694883+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "bloomberg",
+      "Id": "newsapi_bloomberg",
+      "Name": "Bloomberg \uD83D\uDCE1",
+      "Url": "newsapi://bloomberg",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694888+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "politico",
+      "Id": "newsapi_politico",
+      "Name": "Politico \uD83D\uDCE1",
+      "Url": "newsapi://politico",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694893+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "ars-technica",
+      "Id": "newsapi_ars-technica",
+      "Name": "Ars Technica \uD83D\uDCE1",
+      "Url": "newsapi://ars-technica",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694899+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "wired",
+      "Id": "newsapi_wired",
+      "Name": "Wired \uD83D\uDCE1",
+      "Url": "newsapi://wired",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694904+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "the-verge",
+      "Id": "newsapi_the-verge",
+      "Name": "The Verge \uD83D\uDCE1",
+      "Url": "newsapi://the-verge",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694913+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "techcrunch",
+      "Id": "newsapi_techcrunch",
+      "Name": "TechCrunch \uD83D\uDCE1",
+      "Url": "newsapi://techcrunch",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694918+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "npr",
+      "Id": "newsapi_npr",
+      "Name": "NPR \uD83D\uDCE1",
+      "Url": "newsapi://npr",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694922+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "axios",
+      "Id": "newsapi_axios",
+      "Name": "Axios \uD83D\uDCE1",
+      "Url": "newsapi://axios",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694929+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "usa-today",
+      "Id": "newsapi_usa-today",
+      "Name": "USA Today \uD83D\uDCE1",
+      "Url": "newsapi://usa-today",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694934+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": "time",
+      "Id": "newsapi_time",
+      "Name": "Time \uD83D\uDCE1",
+      "Url": "newsapi://time",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-02T00:28:40.7694938+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "58bb20a1-4394-49b2-a041-9c126483c39e",
+      "Name": "\u0422\u0410\u0421\u0421",
+      "Url": "tass.ru/rss/v2.xml",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T02:18:54.062207+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "1acd356b-f442-4b85-965c-41d3df0243ea",
+      "Name": "\u0420\u0411\u041A",
+      "Url": "rssexport.rbc.ru/rbcnews/news/30/full.rss",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T02:19:12.0609437+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "5a339d35-ef34-4ad3-bd18-8fba3e2216a0",
+      "Name": "\u0420\u0418\u0410 \u041D\u043E\u0432\u043E\u0441\u0442\u0438",
+      "Url": "ria.ru/export/rss2/index.xml",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T02:20:03.2527264+03:00"
+    },
+    {
+      "Provider": 1,
+      "OriginalId": null,
+      "Id": "f449b2be-5591-4dd3-b247-25725d2d58c7",
+      "Name": "\u0422\u0435\u0445\u043D\u043E\u043B\u043E\u0433\u0438\u0438",
+      "Url": "technology",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T03:00:49.9802518+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "0aef34bc-8f9f-4be7-ac14-fc733469ddd1",
+      "Name": "VC.ru",
+      "Url": "vc.ru/rss",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T11:54:54.5791563+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "25271925-c2c5-481a-baa9-5de3f96be162",
+      "Name": "\u0425\u0430\u0431\u0440",
+      "Url": "habr.com/ru/rss/all/all",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T11:55:13.3139399+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "ea385a1f-e32f-45dd-a0e7-bbf684383531",
+      "Name": "\u0418\u043D\u0442\u0435\u0440\u0444\u0430\u043A\u0441",
+      "Url": "interfax.ru/rss.asp",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:00.8968085+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "55e18271-196f-43d6-9d61-e06da6774778",
+      "Name": "\u041A\u043E\u043C\u043C\u0435\u0440\u0441\u0430\u043D\u0442",
+      "Url": "kommersant.ru/rss/news.xml",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:33.9927495+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "c825a800-2c6a-4930-b632-40d63da856e5",
+      "Name": "\u0420\u043E\u0441\u0441\u0438\u0439\u0441\u043A\u0430\u044F \u0433\u0430\u0437\u0435\u0442\u0430",
+      "Url": "rg.ru/xml/index.xml",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:33.9952966+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "b2f51cd1-3121-40b6-9685-03edccfcd29a",
+      "Name": "\u041C\u043E\u0441\u043A\u043E\u0432\u0441\u043A\u0438\u0439 \u043A\u043E\u043C\u0441\u043E\u043C\u043E\u043B\u0435\u0446",
+      "Url": "mk.ru/rss/news/index.xml",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:34.0125075+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "25c1c52d-8e14-4237-84bb-ba37403984dc",
+      "Name": "\u0410\u0440\u0433\u0443\u043C\u0435\u043D\u0442\u044B \u0438 \u0444\u0430\u043A\u0442\u044B",
+      "Url": "aif.ru/rss/news.php",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:34.0142048+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "a98eeab0-6c13-40ff-9e50-323d3c9f8ac6",
+      "Name": "BBC Russian",
+      "Url": "feeds.bbci.co.uk/russian/rss.xml",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:34.0324634+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "38d88175-13d0-4325-8494-c08cbc0db512",
+      "Name": "Deutsche Welle",
+      "Url": "rss.dw.com/xml/rss-ru",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:34.0481088+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "46725e87-77c1-427b-bee0-017a4127e0ca",
+      "Name": "\u041C\u0435\u0434\u0443\u0437\u0430",
+      "Url": "meduza.io/rss/all",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:34.0635706+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "160eec55-0700-411c-8d0b-1471446a04f4",
+      "Name": "Reuters",
+      "Url": "ru.reuters.com/rss/ru",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:34.0780837+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "01200c1a-5560-4e06-9b17-3e8f17ff3790",
+      "Name": "\u042F\u043D\u0434\u0435\u043A\u0441.\u041D\u043E\u0432\u043E\u0441\u0442\u0438",
+      "Url": "news.yandex.ru/export/rss2.xml",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:34.0926236+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "8f61a42d-4697-454c-91b9-d20cb5de8611",
+      "Name": "Google \u041D\u043E\u0432\u043E\u0441\u0442\u0438",
+      "Url": "news.google.com/rss?hl=ru\u0026gl=ru\u0026ceid=ru:ru",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:34.1066847+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "85476de1-d0d0-49e7-9d55-14817057d95a",
+      "Name": "\u0424\u043E\u043D\u0442\u0430\u043D\u043A\u0430.\u0440\u0443",
+      "Url": "fontanka.ru/fontanka.rss",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:34.1210547+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "d730d8ab-0dab-4c85-93a6-659b64dd067b",
+      "Name": "\u04151",
+      "Url": "e1.ru/text/rss.php",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:14:34.1367451+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "fbfccb21-c194-4e5c-9124-2efca6542dd3",
+      "Name": "\u0420\u0418\u0410 \u041D\u043E\u0432\u043E\u0441\u0442\u0438",
+      "Url": "ria.ru/export/rss2/archive/index.xml",
+      "IsEnabled": false,
+      "AddedDate": "2025-10-05T12:17:51.9909935+03:00"
+    },
+    {
+      "Provider": 0,
+      "OriginalId": null,
+      "Id": "26fa3cfe-8906-435e-bc72-612d28d58dc9",
+      "Name": "\u0420\u0418\u0410 \u041D\u043E\u0432\u043E\u0441\u0442\u0438",
+      "Url": "ria.ru/tag_organization_rss",
+      "IsEnabled": true,
+      "AddedDate": "2025-10-05T12:20:42.1062309+03:00"
+    }
+  ]
+}

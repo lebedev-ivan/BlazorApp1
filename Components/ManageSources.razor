@@ -1,0 +1,269 @@
+﻿@using NewsAggregator.Models
+@using NewsAggregator.Services
+@inject NewsService NewsService
+
+<div class="sources-management">
+    <h4>📋 Управление источниками</h4>
+
+    <!-- Статистика источников -->
+    @{
+        var stats = NewsService.GetSourcesStats();
+    }
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <h5>📡 NewsAPI</h5>
+                    <h3>@stats.newsApiCount</h3>
+                    <small>автоматических СМИ</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <h5>📰 RSS</h5>
+                    <h3>@stats.rssCount</h3>
+                    <small>ручных источников</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <h5>📲 Telegram</h5>
+                    <h3>@stats.telegramCount</h3>
+                    <small>каналов</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Форма добавления нового источника -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Добавить новый источник</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <input @bind="newSourceName" class="form-control" placeholder="Название источника" />
+                </div>
+                <div class="col-md-5">
+                    <input @bind="newSourceUrl" class="form-control" placeholder="URL сайта или RSS" />
+                </div>
+                <div class="col-md-3">
+                    <select @bind="newSourceProvider" class="form-select">
+                        <option value="RSS">📰 RSS источник</option>
+                        <option value="Telegram">📲 Telegram канал</option>
+                        <option value="Custom">🔧 Другой источник</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-12">
+                    <button class="btn btn-success w-100" @onclick="AddNewSource" disabled="@(!CanAddSource)">
+                        Добавить источник
+                    </button>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(addError))
+            {
+                <div class="alert alert-danger mt-2">
+                    @addError
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(successMessage))
+            {
+                <div class="alert alert-success mt-2">
+                    @successMessage
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Список источников -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Мои источники (@activeSourcesCount активных)</h5>
+        </div>
+        <div class="card-body">
+            @if (!sources.Any())
+            {
+                <p class="text-muted">Нет добавленных источников</p>
+            }
+            else
+            {
+                <!-- Фильтры по типу источников -->
+                <div class="mb-3">
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn @(filterProvider == null ? "btn-primary" : "btn-outline-primary")"
+                                @onclick="() => SetFilter(null)">
+                            Все
+                        </button>
+                        <button class="btn @(filterProvider == SourceProvider.NewsAPI ? "btn-primary" : "btn-outline-primary")"
+                                @onclick="() => SetFilter(SourceProvider.NewsAPI)">
+                            📡 NewsAPI
+                        </button>
+                        <button class="btn @(filterProvider == SourceProvider.RSS ? "btn-primary" : "btn-outline-primary")"
+                                @onclick="() => SetFilter(SourceProvider.RSS)">
+                            📰 RSS
+                        </button>
+                        <button class="btn @(filterProvider == SourceProvider.Telegram ? "btn-primary" : "btn-outline-primary")"
+                                @onclick="() => SetFilter(SourceProvider.Telegram)">
+                            📲 Telegram
+                        </button>
+                    </div>
+                </div>
+
+                <div class="list-group">
+                    @foreach (var source in filteredSources)
+                    {
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div class="flex-grow-1">
+                                <span class="form-check">
+                                    <input type="checkbox" class="form-check-input" checked="@source.IsEnabled"
+                                           @onchange="@(() => ToggleSource(source.Id))" />
+                                    <label class="form-check-label">
+                                        <strong>
+                                            @GetProviderIcon(source.Provider) @source.Name
+                                            @if (source.Provider == SourceProvider.NewsAPI)
+                                            {
+                                                <span class="badge bg-primary ms-1">Auto</span>
+                                            }
+                                        </strong>
+                                        <br />
+                                        <small class="text-muted">@source.Url</small>
+                                        @if (!string.IsNullOrEmpty(source.OriginalId))
+                                        {
+                                            <br />
+                                            <small class="text-info">ID: @source.OriginalId</small>
+                                        }
+                                    </label>
+                                </span>
+                            </div>
+                            <div>
+                                @if (source.Provider != SourceProvider.NewsAPI)
+                                {
+                                    <button class="btn btn-outline-danger btn-sm"
+                                            @onclick="@(() => RemoveSource(source.Id))"
+                                            title="Удалить источник">
+                                        🗑️
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary" title="Автоматический источник - нельзя удалить">Auto</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<ExtendedNewsSource> sources = new();
+    private List<ExtendedNewsSource> filteredSources = new();
+    private string newSourceName = "";
+    private string newSourceUrl = "";
+    private string newSourceProvider = "RSS";
+    private string? addError;
+    private string? successMessage;
+    private int activeSourcesCount = 0;
+    private SourceProvider? filterProvider = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await NewsService.InitializeAsync();
+        LoadSources();
+    }
+
+    private void LoadSources()
+    {
+        sources = NewsService.GetSources();
+        ApplyFilter();
+        activeSourcesCount = sources.Count(s => s.IsEnabled);
+    }
+
+    private void ApplyFilter()
+    {
+        filteredSources = filterProvider.HasValue
+            ? sources.Where(s => s.Provider == filterProvider.Value).ToList()
+            : sources;
+    }
+
+    private void SetFilter(SourceProvider? provider)
+    {
+        filterProvider = provider;
+        ApplyFilter();
+        StateHasChanged();
+    }
+
+    private string GetProviderIcon(SourceProvider provider)
+    {
+        return provider switch
+        {
+            SourceProvider.NewsAPI => "📡",
+            SourceProvider.RSS => "📰",
+            SourceProvider.Telegram => "📲",
+            SourceProvider.Custom => "🔧", // Добавлено
+            _ => "🔧"
+        };
+    }
+
+    private bool CanAddSource => !string.IsNullOrWhiteSpace(newSourceName) &&
+                                !string.IsNullOrWhiteSpace(newSourceUrl);
+
+    private async Task AddNewSource()
+    {
+        addError = null;
+        successMessage = null;
+
+        // Проверяем дубликаты
+        if (NewsService.IsDuplicateSource(newSourceUrl))
+        {
+            addError = "Этот источник уже добавлен";
+            return;
+        }
+
+        var provider = newSourceProvider switch
+        {
+            "Telegram" => SourceProvider.Telegram,
+            "Custom" => SourceProvider.Custom,
+            _ => SourceProvider.RSS
+        };
+
+        var newSource = new ExtendedNewsSource
+            {
+                Name = newSourceName.Trim(),
+                Url = newSourceUrl.Trim(),
+                Provider = provider
+            };
+
+        await NewsService.AddSourceAsync(newSource);
+        LoadSources();
+
+        successMessage = "Источник успешно добавлен!";
+        newSourceName = "";
+        newSourceUrl = "";
+        newSourceProvider = "RSS";
+        StateHasChanged();
+    }
+
+    private async Task RemoveSource(string sourceId)
+    {
+        await NewsService.RemoveSourceAsync(sourceId);
+        LoadSources();
+        StateHasChanged();
+    }
+
+    private async Task ToggleSource(string sourceId)
+    {
+        await NewsService.ToggleSourceAsync(sourceId);
+        LoadSources();
+        StateHasChanged();
+    }
+}

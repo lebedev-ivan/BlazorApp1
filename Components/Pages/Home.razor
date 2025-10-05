@@ -1,0 +1,1111 @@
+﻿@page "/"
+@using NewsAggregator.Models
+@using NewsAggregator.Services
+@inject NewsService NewsService
+@inject RssParserService RssParserService
+@inject TelegramParserService TelegramParserService
+@inject PythonSummarizer PythonSummarizer
+
+@rendermode InteractiveServer
+
+<PageTitle>Новостной агрегатор</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Основной контент -->
+        <div class="col-lg-9">
+            <h1>📰 Персональный агрегатор новостей</h1>
+
+            <div class="mb-4">
+                <button class="btn btn-primary me-2" @onclick="LoadNews" disabled="@isLoading">
+                    @if (isLoading && isInitialLoad)
+                    {
+                        <span class="spinner-border spinner-border-sm"></span>
+                        <span> Загрузка...</span>
+                    }
+                    else
+                    {
+                        <span>🔄 Загрузить новости</span>
+                    }
+                </button>
+
+                <button class="btn btn-success me-2" @onclick="LoadNewsWithAI" disabled="@isLoading">
+                    @if (isLoading && isAILoad)
+                    {
+                        <span class="spinner-border spinner-border-sm"></span>
+                        <span> AI...</span>
+                    }
+                    else
+                    {
+                        <span>🧠 Загрузить с AI</span>
+                    }
+                </button>
+
+                <button class="btn btn-outline-secondary me-2" @onclick="ToggleSourcesPanel">
+                    @if (showSourcesPanel)
+                    {
+                        <span>📋 Скрыть источники</span>
+                    }
+                    else
+                    {
+                        <span>📋 Управление источниками</span>
+                    }
+                </button>
+                <!-- После существующих кнопок добавьте эту -->
+                <button class="btn btn-info me-2" @onclick="ShowSourcesModal">
+                    📋 Добавить RSS источники
+                </button>
+
+                <!-- Модальное окно выбора источников -->
+                @if (showSourcesModal)
+                {
+                    <div class="modal-overlay" @onclick="CloseSourcesModal">
+                        <div class="modal-content" @onclick:stopPropagation="true" style="max-width: 800px;">
+                            <div class="modal-header">
+                                <h5 class="modal-title">📋 Выбор источников новостей</h5>
+                                <button type="button" class="btn-close" @onclick="CloseSourcesModal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" placeholder="🔍 Поиск источников..."
+                                           @bind="sourceSearch" @oninput="OnSourceSearch" />
+                                </div>
+
+                                <div class="sources-list" style="max-height: 400px; overflow-y: auto;">
+                                    @foreach (var source in filteredSources)
+                                    {
+                                        <div class="source-item card mb-2">
+                                            <div class="card-body py-2">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox"
+                                                           id="@source.Key"
+                                                           checked="@IsSourceSelected(source.Key)"
+                                                           @onchange="@((e) => ToggleSource(source.Key, (bool)e.Value))" />
+                                                    <label class="form-check-label w-100" for="@source.Key">
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            <div>
+                                                                <strong>@source.Value.Name</strong>
+                                                                <div class="text-muted small">@source.Value.Url</div>
+                                                            </div>
+                                                            <span class="badge bg-secondary">@source.Value.Category</span>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="mt-3 p-3 bg-light rounded">
+                                    <h6>Выбранные источники:</h6>
+                                    @if (selectedSources.Any())
+                                    {
+                                        <div class="selected-sources">
+                                            @foreach (var sourceKey in selectedSources.Keys)
+                                            {
+                                                if (availableSources.ContainsKey(sourceKey))
+                                                {
+                                                    <span class="badge bg-primary me-2 mb-2">
+                                                        @availableSources[sourceKey].Name
+                                                        <button class="btn-close btn-close-white ms-1"
+                                                                @onclick="@(() => RemoveSource(sourceKey))"
+                                                                style="font-size: 0.7rem;"></button>
+                                                    </span>
+                                                }
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted">Не выбрано ни одного источника</p>
+                                    }
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-secondary" @onclick="CloseSourcesModal">Отмена</button>
+                                <button class="btn btn-primary" @onclick="SaveSelectedSources">Сохранить в RSS</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (displayedNews.Count > 0)
+                {
+                    var aiStats = NewsService.GetAIStats();
+                    <div class="mb-3 p-3 bg-light rounded">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <small class="text-muted">Всего новостей: @displayedNews.Count</small>
+                            </div>
+                            @if (aiStats.total_processed > 0)
+                            {
+                                <div class="col-md-8">
+                                    <small class="text-muted">
+                                        AI статистика:
+                                        <span class="text-success">✓ @aiStats.ai_processed</span> |
+                                        <span class="text-warning">⚠ @aiStats.ai_rejected</span> |
+                                        <span class="text-info">🔄 @aiStats.fallback_used</span>
+                                    </small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (displayedNews.Count > 0)
+                {
+                    <span class="ms-3 text-muted">Показано новостей: @displayedNews.Count</span>
+                }
+            </div>
+
+            @if (aiMessage != null)
+            {
+                <div class="alert alert-info">
+                    @aiMessage
+                </div>
+            }
+
+            @if (showSourcesPanel)
+            {
+                <div class="mb-4">
+                    <ManageSources />
+                </div>
+            }
+
+            <!-- Прогресс загрузки -->
+            @if (isLoading && isInitialLoad && !string.IsNullOrEmpty(currentSource))
+            {
+                <div class="alert alert-info">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Загрузка: @currentSource</span>
+                        <span>@loadedSources из @totalSources</span>
+                    </div>
+                    <div class="progress mt-2">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated"
+                             style="width: @((loadedSources * 100) / Math.Max(1, totalSources))%">
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (errorMessage != null)
+            {
+                <div class="alert alert-danger">
+                    @errorMessage
+                </div>
+            }
+
+            @if (displayedNews.Count == 0 && !isLoading)
+            {
+                <div class="alert alert-info">
+                    <h5>Добро пожаловать!</h5>
+                    <p>Нажмите кнопку "Загрузить новости" чтобы получить свежие новости из ваших RSS-лент.</p>
+                    <p>Вы можете добавлять свои источники через "Управление источниками"</p>
+                </div>
+            }
+            else if (isLoading && isInitialLoad && string.IsNullOrEmpty(currentSource))
+            {
+                <div class="text-center">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-2">Подготавливаем загрузку...</p>
+                </div>
+            }
+            else
+            {
+                <div class="row">
+                    @foreach (var news in displayedNews)
+                    {
+                        var hasDuplicates = NewsService.HasAnyDuplicates(news.Id);
+                        var duplicatesCount = NewsService.GetTotalDuplicatesCount(news.Id);
+
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 news-card @(hasDuplicates ? "has-duplicates" : "")"
+                                 style="cursor: pointer;"
+                                 @onclick="() => ShowNewsDetail(news)">
+
+                                @if (hasDuplicates)
+                                {
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        <span class="badge bg-info" title="Есть другие источники с этой новостью">
+                                            📰 @duplicatesCount
+                                        </span>
+                                    </div>
+                                }
+
+                                <div class="card-body d-flex flex-column">
+                                    <h6 class="card-title mb-2">@news.Title</h6>
+
+                                    <div class="card-text-container mt-1">
+                                        <p class="card-text mb-0" title="@GetFullSummary(news)">
+                                            @if (!string.IsNullOrEmpty(news.Summary) && news.Summary.Length > 10)
+                                            {
+                                                @GetDisplaySummary(news.Summary)
+                                            }
+                                            else if (!string.IsNullOrEmpty(news.FullContent))
+                                            {
+                                                @GetDisplaySummary(ExtractFirstSentence(news.FullContent))
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Источник не предосавил описание</span>
+                                            }
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="card-footer py-2">
+                                    <small class="text-muted">
+                                        <div class="mb-1">@news.Source</div>
+                                        <div>@news.PublishedDate.ToString("dd.MM HH:mm")</div>
+
+                                        @if (hasDuplicates)
+                                        {
+                                            <div class="text-info mt-1">
+                                                <small>+@duplicatesCount источников</small>
+                                            </div>
+                                        }
+
+                                        @if (news.AIStatus != AIProcessingStatus.NotProcessed)
+                                        {
+                                            <div class="mt-1">
+                                                <small class="@GetAIStatusClass(news.AIStatus)">
+                                                    @GetAIBadgeIcon(news.AIStatus) @news.GetAIStatusDisplay()
+                                                </small>
+                                            </div>
+                                        }
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (NewsService.HasMoreNews())
+                {
+                    <div class="text-center mt-4">
+                        <button class="btn btn-outline-primary" @onclick="LoadMoreNews" disabled="@isLoading">
+                            @if (isLoading && !isInitialLoad)
+                            {
+                                <span class="spinner-border spinner-border-sm"></span>
+                                <span> Загрузка...</span>
+                            }
+                            else
+                            {
+                                <span>📥 Загрузить еще (@NewsService.GetRemainingNewsCount() осталось)</span>
+                            }
+                        </button>
+                        <small class="d-block text-muted mt-1">
+                            Показано @displayedNews.Count из @NewsService.GetTotalNewsCount() уникальных новостей
+                        </small>
+                    </div>
+                }
+                else if (displayedNews.Count > 0)
+                {
+                    <div class="text-center mt-4">
+                        <div class="alert alert-success">
+                            🎉 Все новости загружены! Всего: @displayedNews.Count уникальных новостей
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@if (showModal && selectedNewsWithAlternatives != null)
+{
+    <div class="modal-overlay" @onclick="CloseModal">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h5 class="modal-title">@selectedNewsWithAlternatives.MainNews.Title</h5>
+                <button type="button" class="btn-close" @onclick="CloseModal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Основная информация -->
+                <div class="news-main-info">
+                    <p><strong>Источник:</strong> <a href="@selectedNewsWithAlternatives.MainNews.SourceUrl" target="_blank" @onclick:stopPropagation>@selectedNewsWithAlternatives.MainNews.Source</a></p>
+                    <p><strong>Дата:</strong> @selectedNewsWithAlternatives.MainNews.PublishedDate.ToString("dd.MM.yyyy HH:mm")</p>
+
+                    @if (selectedNewsWithAlternatives.EarliestVersion != null && selectedNewsWithAlternatives.EarliestVersion.Id != selectedNewsWithAlternatives.MainNews.Id)
+                    {
+                        <div class="alert alert-info mt-2">
+                            <small>
+                                📅 <strong>Самая ранняя публикация:</strong>
+                                <a href="@selectedNewsWithAlternatives.EarliestVersion.SourceUrl" target="_blank">
+                                    @selectedNewsWithAlternatives.EarliestVersion.Source
+                                </a>
+                                - @selectedNewsWithAlternatives.EarliestVersion.PublishedDate.ToString("dd.MM.yyyy HH:mm")
+                            </small>
+                        </div>
+                    }
+                </div>
+
+                <!-- Альтернативные источники -->
+                @if (selectedNewsWithAlternatives.AlternativeSources.Any())
+                {
+                    <div class="alternative-sources mt-3">
+                        <h6>📰 Также публиковали (@selectedNewsWithAlternatives.AlternativeSources.Count):</h6>
+                        <div class="list-group">
+                            @foreach (var altNews in selectedNewsWithAlternatives.AlternativeSources.OrderBy(n => n.PublishedDate))
+                            {
+                                <div class="list-group-item alternative-source">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>@altNews.Source</strong>
+                                            <br />
+                                            <small class="text-muted">
+                                                @altNews.PublishedDate.ToString("dd.MM.yyyy HH:mm")
+                                            </small>
+                                        </div>
+                                        <a href="@altNews.SourceUrl" target="_blank" class="btn btn-outline-primary btn-sm" @onclick:stopPropagation>
+                                            Читать
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <hr />
+                }
+
+                <!-- Полный текст статьи -->
+                <div class="news-fulltext">
+                    @if (isLoadingFullContent)
+                    {
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary"></div>
+                            <p class="mt-2">Загружаем полный текст статьи...</p>
+                        </div>
+                    }
+                    else if (!string.IsNullOrEmpty(fullArticleContent))
+                    {
+                        <div class="news-content">
+                            @fullArticleContent
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <a href="@selectedNewsWithAlternatives.MainNews.SourceUrl" target="_blank" class="btn btn-outline-primary">
+                                📖 Читать на оригинальном сайте
+                            </a>
+                        </div>
+                    }
+                    else if (!string.IsNullOrEmpty(selectedNewsWithAlternatives.MainNews.FullContent))
+                    {
+                        var fullContent = selectedNewsWithAlternatives.MainNews.FullContent;
+
+                        @if (fullContent.Length > 5000)
+                        {
+                            <div class="alert alert-info">
+                                <small>Текст сокращен для отображения. <a href="@selectedNewsWithAlternatives.MainNews.SourceUrl" target="_blank">Читать полностью на источнике</a></small>
+                            </div>
+                        }
+
+                        <div class="news-content">
+                            @((MarkupString)System.Net.WebUtility.HtmlEncode(fullContent.Length > 10000 ? fullContent.Substring(0, 10000) + "..." : fullContent))
+                        </div>
+
+                        @if (fullContent.Length > 10000)
+                        {
+                            <div class="text-center mt-3">
+                                <a href="@selectedNewsWithAlternatives.MainNews.SourceUrl" target="_blank" class="btn btn-outline-primary">
+                                    📖 Читать полную версию
+                                </a>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            Полный текст недоступен.
+                            <a href="@selectedNewsWithAlternatives.MainNews.SourceUrl" target="_blank" class="alert-link">
+                                Перейти к источнику
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" @onclick="CloseModal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .news-card {
+        transition: all 0.3s ease;
+        border: 1px solid #e0e0e0;
+        height: 100%;
+    }
+
+        .news-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #007bff;
+        }
+
+        .news-card.has-duplicates {
+            border-left: 4px solid #17a2b8;
+        }
+
+            .news-card.has-duplicates:hover {
+                border-left: 4px solid #138496;
+                box-shadow: 0 4px 12px rgba(23, 162, 184, 0.3);
+            }
+
+    .card-body {
+        padding: 1rem 1rem 0.5rem 1rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1.3;
+        height: 2.6em;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        margin-bottom: 0.5rem !important;
+    }
+
+    .card-text-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+
+    .card-text {
+        font-size: 0.85rem;
+        line-height: 1.4;
+        color: #555;
+        max-height: 4.2em;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        margin-bottom: 0;
+    }
+
+    .card-footer {
+        background: rgba(0,0,0,0.02);
+        border-top: 1px solid #f0f0f0;
+        padding: 0.5rem 1rem;
+    }
+
+    .badge {
+        font-size: 0.7rem;
+        padding: 0.25em 0.5em;
+    }
+
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 8px;
+        max-width: 900px;
+        max-height: 90%;
+        overflow: auto;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        width: 90%;
+    }
+
+    .news-content {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        line-height: 1.6;
+        font-size: 14px;
+        max-height: 60vh;
+        overflow-y: auto;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .news-main-info {
+        background-color: #f8f9fa;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+    }
+
+    .alternative-sources {
+        border-left: 4px solid #007bff;
+        padding-left: 15px;
+    }
+
+    .alternative-source {
+        border: 1px solid #e9ecef;
+        border-radius: 5px;
+        margin-bottom: 5px;
+    }
+
+        .alternative-source:hover {
+            background-color: #f8f9fa;
+        }
+
+    .sources-list {
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+    .source-item {
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+    }
+
+        .source-item:hover {
+            border-color: #007bff;
+            background-color: #f8f9fa;
+        }
+
+    .selected-sources {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1050;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
+@code {
+    private List<NewsItem> displayedNews = new();
+    private NewsWithAlternatives? selectedNewsWithAlternatives;
+    private bool showModal = false;
+    private bool isLoading = false;
+    private bool isInitialLoad = true;
+    private bool isAILoad = false;
+    private bool isAIEnhancing = false;
+    private bool showSourcesPanel = false;
+    private string? errorMessage;
+    private string? aiMessage;
+
+    private int loadedSources = 0;
+    private int totalSources = 0;
+    private string currentSource = "";
+    private bool isLoadingFullContent = false;
+    private string? fullArticleContent = null;
+
+    // Новые переменные для модального окна выбора источников
+    private bool showSourcesModal = false;
+    private string sourceSearch = "";
+    private Dictionary<string, string> selectedSources = new();
+    private Dictionary<string, NewsSource> availableSources = new();
+    private List<KeyValuePair<string, NewsSource>> filteredSources = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await NewsService.InitializeAsync();
+        InitializeAvailableSources();
+
+        var isAiAvailable = await PythonSummarizer.IsServiceAvailableAsync();
+        if (isAiAvailable)
+        {
+            aiMessage = "🧠 AI сервис доступен для улучшения новостей";
+        }
+        else
+        {
+            aiMessage = "⚠️ AI сервис временно недоступен";
+        }
+        StateHasChanged();
+    }
+
+    private void InitializeAvailableSources()
+    {
+        // РОССИЙСКИЕ НОВОСТИ - проверенные рабочие источники
+        availableSources["lenta"] = new NewsSource
+            {
+                Name = "Лента.ру",
+                Url = "https://lenta.ru/rss/news",
+                Category = "Новости"
+            };
+
+        availableSources["vedomosti"] = new NewsSource
+            {
+                Name = "Ведомости",
+                Url = "https://www.vedomosti.ru/rss/news",
+                Category = "Бизнес"
+            };
+
+        // Другие проверенные источники
+        availableSources["interfax"] = new NewsSource
+            {
+                Name = "Интерфакс",
+                Url = "https://www.interfax.ru/rss.asp",
+                Category = "Новости"
+            };
+
+        availableSources["kommersant"] = new NewsSource
+            {
+                Name = "Коммерсант",
+                Url = "https://www.kommersant.ru/RSS/news.xml",
+                Category = "Бизнес"
+            };
+
+        availableSources["rg"] = new NewsSource
+            {
+                Name = "Российская газета",
+                Url = "https://rg.ru/xml/index.xml",
+                Category = "Новости"
+            };
+
+        // ТЕХНОЛОГИИ
+        availableSources["vc"] = new NewsSource
+            {
+                Name = "VC.ru",
+                Url = "https://vc.ru/rss",
+                Category = "Технологии"
+            };
+
+        availableSources["habr"] = new NewsSource
+            {
+                Name = "Хабр",
+                Url = "https://habr.com/ru/rss/all/all/",
+                Category = "Технологии"
+            };
+
+        filteredSources = availableSources.ToList();
+    }
+
+    // Методы для модального окна выбора источников
+    private void ShowSourcesModal()
+    {
+        showSourcesModal = true;
+        StateHasChanged();
+    }
+
+    private void CloseSourcesModal()
+    {
+        showSourcesModal = false;
+        sourceSearch = "";
+        filteredSources = availableSources.ToList();
+        StateHasChanged();
+    }
+
+    private void OnSourceSearch()
+    {
+        if (string.IsNullOrWhiteSpace(sourceSearch))
+        {
+            filteredSources = availableSources.ToList();
+        }
+        else
+        {
+            var searchTerm = sourceSearch.ToLower();
+            filteredSources = availableSources
+                .Where(s => s.Value.Name.ToLower().Contains(searchTerm) ||
+                           s.Value.Category.ToLower().Contains(searchTerm) ||
+                           s.Value.Url.ToLower().Contains(searchTerm))
+                .ToList();
+        }
+        StateHasChanged();
+    }
+
+    private bool IsSourceSelected(string sourceKey)
+    {
+        return selectedSources.ContainsKey(sourceKey);
+    }
+
+    private void ToggleSource(string sourceKey, bool isSelected)
+    {
+        if (isSelected)
+        {
+            selectedSources[sourceKey] = availableSources[sourceKey].Url;
+        }
+        else
+        {
+            selectedSources.Remove(sourceKey);
+        }
+        StateHasChanged();
+    }
+
+    private void RemoveSource(string sourceKey)
+    {
+        selectedSources.Remove(sourceKey);
+        StateHasChanged();
+    }
+
+    private async Task SaveSelectedSources()
+    {
+        if (!selectedSources.Any())
+        {
+            errorMessage = "Выберите хотя бы один источник";
+            StateHasChanged();
+            return;
+        }
+
+        showSourcesModal = false;
+        isLoading = true;
+        errorMessage = null;
+        aiMessage = "Сохраняем выбранные источники...";
+        StateHasChanged();
+
+        try
+        {
+            // Добавляем выбранные источники в список RSS
+            foreach (var sourceKey in selectedSources.Keys)
+            {
+                if (availableSources.ContainsKey(sourceKey))
+                {
+                    var source = availableSources[sourceKey];
+                    await NewsService.AddSourceAsync(new ExtendedNewsSource
+                        {
+                            Name = source.Name,
+                            Url = source.Url,
+                            Provider = SourceProvider.RSS,
+                            IsEnabled = true
+                        });
+                }
+            }
+
+            aiMessage = $"✅ Добавлено {selectedSources.Count} источников в RSS";
+            selectedSources.Clear(); // Очищаем выбор после сохранения
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Ошибка сохранения: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    // Существующие методы
+    private async Task ShowNewsDetail(NewsItem news)
+    {
+        try
+        {
+            selectedNewsWithAlternatives = NewsService.FindNewsAlternatives(news.Id);
+
+            // Если альтернативы не найдены, создаем базовую структуру
+            if (selectedNewsWithAlternatives == null)
+            {
+                selectedNewsWithAlternatives = new NewsWithAlternatives
+                    {
+                        MainNews = news,
+                        AlternativeSources = new List<NewsItem>(),
+                        EarliestVersion = news
+                    };
+            }
+
+            showModal = true;
+            isLoadingFullContent = true;
+            fullArticleContent = null;
+
+            NewsService.TrackNewsClick(news.Id);
+            StateHasChanged();
+
+            try
+            {
+                fullArticleContent = await NewsService.LoadFullArticleContent(news.SourceUrl);
+            }
+            catch (Exception ex)
+            {
+                fullArticleContent = $"Ошибка загрузки: {ex.Message}";
+            }
+            finally
+            {
+                isLoadingFullContent = false;
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Ошибка при открытии новости: {ex.Message}";
+        }
+    }
+
+    private string GetFullSummary(NewsItem news)
+    {
+        if (!string.IsNullOrEmpty(news.Summary) && news.Summary.Length > 10)
+            return news.Summary;
+
+        if (!string.IsNullOrEmpty(news.FullContent))
+            return ExtractFirstSentence(news.FullContent);
+
+        return "Описание недоступно";
+    }
+
+    private string ExtractFirstSentence(string content)
+    {
+        if (string.IsNullOrEmpty(content)) return "";
+
+        var dotIndex = content.IndexOf('.');
+        var exclamationIndex = content.IndexOf('!');
+        var questionIndex = content.IndexOf('?');
+
+        var endIndex = new[] { dotIndex, exclamationIndex, questionIndex }
+            .Where(i => i > 0)
+            .DefaultIfEmpty(-1)
+            .Min();
+
+        if (endIndex > 0 && endIndex < 200)
+        {
+            return content.Substring(0, endIndex + 1);
+        }
+
+        return content.Length > 150 ? content.Substring(0, 150) + "..." : content;
+    }
+
+    private string GetDisplaySummary(string summary)
+    {
+        if (string.IsNullOrEmpty(summary)) return "";
+
+        if (summary.Length <= 60) return summary;
+
+        if (summary.Length <= 130)
+        {
+            var safeIndex = Math.Min(110, summary.Length - 1);
+            var lastDot = summary.LastIndexOf('.', safeIndex);
+            if (lastDot > 40 && lastDot >= 0)
+                return summary.Substring(0, lastDot + 1);
+
+            var lastSpace = summary.LastIndexOf(' ', safeIndex);
+            if (lastSpace > 50 && lastSpace >= 0)
+                return summary.Substring(0, lastSpace) + "...";
+
+            return summary.Length > 100 ? summary.Substring(0, 100) + "..." : summary;
+        }
+
+        return summary.Length > 130 ? summary.Substring(0, 130) + "..." : summary;
+    }
+
+    private string GetAIBadgeIcon(AIProcessingStatus status)
+    {
+        return status switch
+        {
+            AIProcessingStatus.Processed => "🧠",
+            AIProcessingStatus.Rejected => "⚠️",
+            AIProcessingStatus.FallbackUsed => "🔧",
+            _ => "⏳"
+        };
+    }
+
+    private string GetAIStatusClass(AIProcessingStatus status)
+    {
+        return status switch
+        {
+            AIProcessingStatus.Processed => "text-success",
+            AIProcessingStatus.Rejected => "text-warning",
+            AIProcessingStatus.FallbackUsed => "text-info",
+            _ => "text-muted"
+        };
+    }
+
+    private async Task LoadNewsWithAI()
+    {
+        isLoading = true;
+        isAILoad = true;
+        errorMessage = null;
+        aiMessage = "🧠 Загружаем новости с AI-суммаризацией...";
+        loadedSources = 0;
+        totalSources = 0;
+        currentSource = "";
+        StateHasChanged();
+
+        try
+        {
+            await NewsService.LoadAllNewsWithAIAsync(async (current, total, sourceName) =>
+            {
+                loadedSources = current;
+                totalSources = total;
+                currentSource = sourceName;
+                StateHasChanged();
+                await Task.Delay(1);
+            });
+
+            displayedNews = NewsService.GetNewsPage();
+
+            if (!displayedNews.Any())
+            {
+                errorMessage = "Не удалось загрузить новости.";
+            }
+            else
+            {
+                aiMessage = $"🎉 AI улучшил {displayedNews.Count} новостей!";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Ошибка при загрузке с AI: {ex.Message}";
+            aiMessage = null;
+        }
+        finally
+        {
+            isLoading = false;
+            isAILoad = false;
+            currentSource = "";
+            StateHasChanged();
+        }
+    }
+
+    private async Task EnhanceCurrentNews()
+    {
+        if (displayedNews.Count == 0) return;
+
+        isLoading = true;
+        isAIEnhancing = true;
+        aiMessage = "✨ Улучшаем текущие новости с помощью AI...";
+        StateHasChanged();
+
+        try
+        {
+            await Task.Delay(100);
+
+            var (enhancedNews, stats) = await NewsService.EnhanceNewsWithAIAsync();
+
+            if (enhancedNews != null && enhancedNews.Count > 0)
+            {
+                foreach (var enhancedItem in enhancedNews)
+                {
+                    var existingNews = displayedNews.FirstOrDefault(n => n.Id == enhancedItem.Id);
+                    if (existingNews != null)
+                    {
+                        existingNews.Summary = enhancedItem.Summary;
+                        existingNews.IsEnhancedByAI = enhancedItem.IsEnhancedByAI;
+                        existingNews.WasRejectedByAI = enhancedItem.WasRejectedByAI;
+                        existingNews.AIStatus = enhancedItem.AIStatus;
+
+                        if (!string.IsNullOrEmpty(enhancedItem.FullContent))
+                        {
+                            existingNews.FullContent = enhancedItem.FullContent;
+                        }
+                    }
+                }
+
+                aiMessage = $"✨ AI статистика: Успешно {stats.ai_processed} | Отклонено {stats.ai_rejected} | Fallback {stats.fallback_used}";
+                StateHasChanged();
+            }
+            else
+            {
+                aiMessage = "ℹ️ Новости уже улучшены или AI сервис недоступен";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Ошибка улучшения новостей: {ex.Message}";
+            aiMessage = null;
+        }
+        finally
+        {
+            isLoading = false;
+            isAIEnhancing = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadNews()
+    {
+        isLoading = true;
+        isInitialLoad = true;
+        errorMessage = null;
+        loadedSources = 0;
+        totalSources = 0;
+        currentSource = "";
+        StateHasChanged();
+
+        try
+        {
+            await NewsService.LoadAllNewsAsync(async (current, total, sourceName) =>
+            {
+                loadedSources = current;
+                totalSources = total;
+                currentSource = sourceName;
+                StateHasChanged();
+                await Task.Delay(1);
+            });
+
+            displayedNews = NewsService.GetNewsPage();
+
+            if (!displayedNews.Any())
+            {
+                errorMessage = "Не удалось загрузить новости. Проверьте подключение к интернету и правильность RSS-ссылок.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Произошла ошибка при загрузке новостей: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+            isInitialLoad = false;
+            currentSource = "";
+            StateHasChanged();
+        }
+    }
+
+    private void LoadMoreNews()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            var moreNews = NewsService.LoadNextPage();
+            displayedNews.AddRange(moreNews);
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void CloseModal()
+    {
+        showModal = false;
+        selectedNewsWithAlternatives = null;
+        StateHasChanged();
+    }
+
+    private void ToggleSourcesPanel()
+    {
+        showSourcesPanel = !showSourcesPanel;
+        StateHasChanged();
+    }
+
+    // Модель для хранения информации об источнике
+    public class NewsSource
+    {
+        public string Name { get; set; } = "";
+        public string Url { get; set; } = "";
+        public string Category { get; set; } = "";
+    }
+}
